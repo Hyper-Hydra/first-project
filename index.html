@@ -1,47 +1,134 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="stylesheet" href="style.css">
-    <title>Я люблю Надежду Гончар</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#faf8ef">
+  <meta name="description" content="2048 — объединяйте плитки и соберите число 2048.">
+  <link rel="stylesheet" href="style.css">
+  <title>2048 — играй и объединяй</title>
 </head>
 <body>
-    <header class="header">
-        <section class="time">
-            <ul>
-                <li>
-                    2 года.
-                </li>
-                <li>
-                    24 месяца
-                </li>
-                <li>
-                    104 недели
-                </li>
-                <li>
-                    730 дней
-                </li>
-                <li>
-                    17520 часов
-                </li>
-                <li>
-                    1 миллион минут
-                </li>
-            </ul>
-        </section>
-        <section class="distance">
-            2343км
-        </section>
-        <section class="massages">
-            2024
-        </section>
+  <main class="game" aria-label="Игра 2048">
+    <header class="topbar">
+      <a class="brand" href="." aria-label="2048 — главная">2048</a>
+      <div class="scores" aria-label="Счёт">
+        <div class="score-card"><span>СЧЁТ</span><strong id="score">0</strong></div>
+        <div class="score-card best-card"><span>РЕКОРД</span><strong id="best">0</strong></div>
+      </div>
     </header>
-    <main class="main">
 
-    </main>
-    <footer class="footer">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Собери плитку 2048</h1>
+      <p>Объединяй одинаковые числа и доберись до 2048.</p>
+      <button class="new-game" id="new-game" type="button">Новая игра <span aria-hidden="true">↻</span></button>
+    </section>
 
-    </footer>
+    <section class="board-wrap" aria-label="Игровое поле">
+      <div class="board" id="board" role="grid" aria-label="Поле 4 на 4"></div>
+      <div class="game-message" id="game-message" aria-live="polite" hidden>
+        <h2 id="message-title"></h2>
+        <button class="new-game" id="try-again" type="button">Сыграть ещё</button>
+      </div>
+    </section>
+
+    <p class="instructions"><strong>Как играть</strong><br>Используй <b>← ↑ → ↓</b> на клавиатуре или свайпай по полю. Одинаковые плитки складываются в одну.</p>
+    <footer>Простая игра на логику · <span>2048</span></footer>
+  </main>
+  <script>
+    (() => {
+      const SIZE = 4;
+      const boardEl = document.getElementById('board');
+      const scoreEl = document.getElementById('score');
+      const bestEl = document.getElementById('best');
+      const message = document.getElementById('game-message');
+      const messageTitle = document.getElementById('message-title');
+      let grid, score, over, won, best = Number(localStorage.getItem('2048-best')) || 0;
+      bestEl.textContent = best;
+
+      function start() {
+        grid = Array.from({length: SIZE}, () => Array(SIZE).fill(0));
+        score = 0; over = false; won = false;
+        message.hidden = true;
+        addTile(); addTile(); render();
+      }
+      function addTile() {
+        const empty = [];
+        grid.forEach((row, r) => row.forEach((value, c) => { if (!value) empty.push([r,c]); }));
+        if (!empty.length) return;
+        const [r,c] = empty[Math.floor(Math.random() * empty.length)];
+        grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+      }
+      function render() {
+        boardEl.innerHTML = '';
+        grid.flat().forEach(value => {
+          const cell = document.createElement('div');
+          cell.className = `cell${value ? ` tile-${Math.min(value, 2048)}` : ''}`;
+          cell.setAttribute('role', 'gridcell');
+          cell.setAttribute('aria-label', value ? String(value) : 'Пусто');
+          if (value) cell.textContent = value;
+          boardEl.appendChild(cell);
+        });
+        scoreEl.textContent = score;
+        if (score > best) { best = score; localStorage.setItem('2048-best', best); }
+        bestEl.textContent = best;
+      }
+      function move(direction) {
+        if (over) return;
+        const before = grid.map(row => row.slice());
+        let gained = 0;
+        for (let i=0; i<SIZE; i++) {
+          let line = direction === 'left' || direction === 'right'
+            ? grid[i].slice()
+            : grid.map(row => row[i]);
+          if (direction === 'right' || direction === 'down') line.reverse();
+          line = line.filter(Boolean);
+          const merged = [];
+          for (let j=0; j<line.length; j++) {
+            if (line[j] === line[j+1]) { merged.push(line[j]*2); gained += line[j]*2; j++; }
+            else merged.push(line[j]);
+          }
+          while (merged.length < SIZE) merged.push(0);
+          if (direction === 'right' || direction === 'down') merged.reverse();
+          for (let j=0; j<SIZE; j++) {
+            if (direction === 'left' || direction === 'right') grid[i][j] = merged[j];
+            else grid[j][i] = merged[j];
+          }
+        }
+        if (grid.every((row,r) => row.every((v,c) => v === before[r][c]))) return;
+        score += gained;
+        addTile(); render();
+        if (!won && grid.flat().includes(2048)) { won = true; showMessage('Ты собрал 2048!'); }
+        else if (!canMove()) { over = true; showMessage('Ходы закончились'); }
+      }
+      function canMove() {
+        for (let r=0; r<SIZE; r++) for (let c=0; c<SIZE; c++) {
+          if (!grid[r][c]) return true;
+          if (c<SIZE-1 && grid[r][c] === grid[r][c+1]) return true;
+          if (r<SIZE-1 && grid[r][c] === grid[r+1][c]) return true;
+        }
+        return false;
+      }
+      function showMessage(text) { messageTitle.textContent = text; message.hidden = false; }
+      document.addEventListener('keydown', event => {
+        const keys = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'};
+        if (keys[event.key]) { event.preventDefault(); move(keys[event.key]); }
+      });
+      let touchStart = null;
+      boardEl.addEventListener('touchstart', event => {
+        const touch = event.changedTouches[0]; touchStart = [touch.clientX, touch.clientY];
+      }, {passive:true});
+      boardEl.addEventListener('touchend', event => {
+        if (!touchStart) return;
+        const touch = event.changedTouches[0], dx = touch.clientX-touchStart[0], dy = touch.clientY-touchStart[1];
+        touchStart = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+      }, {passive:true});
+      document.getElementById('new-game').addEventListener('click', start);
+      document.getElementById('try-again').addEventListener('click', start);
+      start();
+    })();
+  </script>
 </body>
 </html>

@@ -50,3 +50,6 @@ footer span { font-weight:800; }
  #new-game { top:auto; bottom:0; left:0; right:auto; }
  .score-card { min-width:70px; padding-inline:10px; }
 }
+@media (prefers-reduced-motion: reduce) {
+ .new-game { transition:none; }
+}

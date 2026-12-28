@@ -14,7 +14,7 @@ button { font: inherit; }
 .scores { display:flex; gap:8px; }
 .score-card { min-width:82px; padding:9px 14px 8px; border-radius:7px; background:#bbada0; color:white; text-align:center; }
 .score-card span { display:block; color:#fff; font-size:11px; font-weight:700; letter-spacing:.8px; }
-.score-card strong { display:block; min-height:30px; font-size:22px; line-height:30px; font-variant-numeric:tabular-nums; }
+.score-card strong { display:block; min-height:30px; font-size:22px; line-height:30px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .intro { position:relative; margin:23px 0 18px; padding-right:125px; min-height:77px; }
 h1 { margin:0 0 5px; font-size:24px; letter-spacing:-.7px; }
 .intro p { margin:0; color:#776e65; font-size:14px; line-height:1.45; }

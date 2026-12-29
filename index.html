@@ -111,7 +111,7 @@
       }
       function showMessage(text) { messageTitle.textContent = text; message.hidden = false; }
       document.addEventListener('keydown', event => {
-        const keys = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'};
+        const keys = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down', A:'left', D:'right', W:'up', S:'down'};
         if (keys[event.key]) { event.preventDefault(); move(keys[event.key]); }
       });
       let touchStart = null;

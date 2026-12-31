@@ -53,3 +53,8 @@ footer span { font-weight:800; }
 @media (prefers-reduced-motion: reduce) {
  .new-game { transition:none; }
 }
+
+@media (max-width:360px) {
+ .brand { font-size:48px; letter-spacing:-5px; }
+ .score-card { min-width:64px; padding-inline:7px; }
+}

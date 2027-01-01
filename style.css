@@ -58,3 +58,7 @@ footer span { font-weight:800; }
  .brand { font-size:48px; letter-spacing:-5px; }
  .score-card { min-width:64px; padding-inline:7px; }
 }
+
+@media (forced-colors: active) {
+ .cell, .score-card { border: 1px solid CanvasText; }
+}
